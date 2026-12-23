@@ -4,6 +4,7 @@ Progress is remembered per track and per destination rather than as a row
 number, so editing the CSV, reversing the order or switching files is safe.
 """
 
+import codecs
 import csv
 import json
 import os
@@ -83,9 +84,6 @@ class Store:
     def destination_name(self, destination):
         return self.data["names"].get(destination, destination)
 
-    def done_count(self):
-        return sum(len(done) for done in self.data["done"].values())
-
     def clear_history(self):
         """Forget what was migrated, so it can be added again."""
         self.data["done"] = {}
@@ -101,8 +99,22 @@ class Store:
         self.clear_history()
         self.clear_review()
 
+    @staticmethod
+    def _set_aside_old_list(path):
+        """1.x kept its own list under the same name: rename it instead of losing it."""
+        if not os.path.exists(path):
+            return
+        with open(path, "rb") as handle:
+            if handle.readline().startswith(codecs.BOM_UTF8 + b"Artist,Title,"):
+                return
+        stem, number = os.path.splitext(path)[0], 1
+        while os.path.exists(f"{stem}_old{number}.csv"):
+            number += 1
+        os.replace(path, f"{stem}_old{number}.csv")
+
     def export_review(self, path):
         """Write failed_songs.csv, or remove it when nothing is left."""
+        self._set_aside_old_list(path)
         items = self.review_items()
         if not items:
             if os.path.exists(path):

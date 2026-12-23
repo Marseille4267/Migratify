@@ -161,7 +161,7 @@ class App:
     def pick_csv(self):
         files = sorted(
             name for name in os.listdir(self.root)
-            if name.lower().endswith(".csv") and name != "failed_songs.csv"
+            if name.lower().endswith(".csv") and not name.lower().startswith("failed_songs")
         )
         if files:
             self.info("csv_pick")

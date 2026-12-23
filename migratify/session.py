@@ -1,4 +1,4 @@
-"""Signing in, shared by the console and the window."""
+"""Signing in."""
 
 import os
 

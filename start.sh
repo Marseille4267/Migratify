@@ -22,10 +22,5 @@ if ! cmp -s requirements.txt .venv/requirements.installed; then
     cp requirements.txt .venv/requirements.installed
 fi
 
-if [ "$1" = "console" ]; then
-    "$venv_python" migrate.py
-    read -r -p "Press Enter to exit..."
-else
-    echo "Migratify is running; close its window to stop. / Закройте окно Migratify, чтобы выйти."
-    "$venv_python" gui.py
-fi
+"$venv_python" migrate.py
+read -r -p "Press Enter to exit..."

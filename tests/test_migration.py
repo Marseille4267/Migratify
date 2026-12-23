@@ -173,6 +173,20 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(self.run_migration([ONE, TWO]).stopped, "user")
         self.assertTrue(Store(self.path).is_done(LIKED, ONE.key))
 
+    def test_failed_list_from_1x_is_kept_and_our_own_is_removed_when_empty(self):
+        folder = os.path.dirname(os.path.dirname(self.path))
+        path = os.path.join(folder, "failed_songs.csv")
+        with open(path, "w") as handle:
+            handle.write("Track Index,Query,Reason\n1,x,y\n")
+        store = Store(self.path)
+        store.add_review(LIKED, ONE, "no match")
+        self.assertEqual(store.export_review(path), 1)
+        store.drop_review(LIKED, ONE.key)
+        self.assertEqual(store.export_review(path), 0)
+        self.assertEqual(sorted(os.listdir(folder)), ["failed_songs_old1.csv"])
+        with open(os.path.join(folder, "failed_songs_old1.csv")) as handle:
+            self.assertIn("1,x,y", handle.read())
+
     def test_damaged_progress_file_is_set_aside(self):
         os.makedirs(os.path.dirname(self.path))
         with open(self.path, "w") as handle:

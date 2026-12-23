@@ -23,12 +23,6 @@ fc /b requirements.txt .venv\requirements.installed <nul >nul 2>&1 && goto run
 copy /y requirements.txt .venv\requirements.installed >nul
 
 :run
-if /i "%~1"=="console" goto console
-rem The window needs no console: pythonw runs it and this one closes.
-start "" ".venv\Scripts\pythonw.exe" gui.py
-exit /b 0
-
-:console
 "%VENV_PY%" migrate.py
 goto end
 
